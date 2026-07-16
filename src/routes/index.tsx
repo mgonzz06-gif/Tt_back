@@ -54,10 +54,16 @@ function Navbar() {
             </a>
           ))}
           <a
-            href="#cta"
+            href="/login"
+            className="text-sm font-medium text-gray-600 transition-colors hover:text-primary-600"
+          >
+            Sign In
+          </a>
+          <a
+            href="/signup"
             className="rounded-lg gradient-bg px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:opacity-90"
           >
-            Request Demo
+            Get Started
           </a>
         </div>
 
@@ -107,11 +113,18 @@ function Navbar() {
               </a>
             ))}
             <a
-              href="#cta"
+              href="/login"
+              onClick={() => setMobileOpen(false)}
+              className="text-sm font-medium text-gray-600 transition-colors hover:text-primary-600"
+            >
+              Sign In
+            </a>
+            <a
+              href="/signup"
               onClick={() => setMobileOpen(false)}
               className="rounded-lg gradient-bg px-5 py-2.5 text-center text-sm font-semibold text-white shadow-sm"
             >
-              Request Demo
+              Get Started
             </a>
           </div>
         </div>
