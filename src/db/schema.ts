@@ -38,9 +38,18 @@ export function initializeDatabase() {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       practice_id INTEGER NOT NULL,
       patient_name TEXT NOT NULL,
+      patient_dob TEXT DEFAULT '',
+      patient_member_id TEXT DEFAULT '',
+      insurance_provider TEXT DEFAULT '',
       provider_name TEXT NOT NULL,
+      rendering_provider_npi TEXT DEFAULT '',
       service_date TEXT NOT NULL,
       filed_date TEXT NOT NULL DEFAULT (datetime('now')),
+      place_of_service TEXT DEFAULT '11',
+      diagnosis_codes TEXT DEFAULT '',
+      procedure_codes TEXT DEFAULT '',
+      modifiers TEXT DEFAULT '',
+      units INTEGER NOT NULL DEFAULT 1,
       amount REAL NOT NULL,
       status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','submitted','paid','denied')),
       payer_name TEXT NOT NULL,
@@ -50,6 +59,26 @@ export function initializeDatabase() {
       FOREIGN KEY (practice_id) REFERENCES practices(id)
     )
   `);
+
+  // Migration: add columns if they don't exist (for existing DBs)
+  const migrator = {
+    runMigration: (col: string, def: string) => {
+      try {
+        db.run(`ALTER TABLE claims ADD COLUMN ${col} ${def}`);
+      } catch {
+        // column already exists
+      }
+    },
+  };
+  migrator.runMigration("patient_dob", "TEXT DEFAULT ''");
+  migrator.runMigration("patient_member_id", "TEXT DEFAULT ''");
+  migrator.runMigration("insurance_provider", "TEXT DEFAULT ''");
+  migrator.runMigration("rendering_provider_npi", "TEXT DEFAULT ''");
+  migrator.runMigration("place_of_service", "TEXT DEFAULT '11'");
+  migrator.runMigration("diagnosis_codes", "TEXT DEFAULT ''");
+  migrator.runMigration("procedure_codes", "TEXT DEFAULT ''");
+  migrator.runMigration("modifiers", "TEXT DEFAULT ''");
+  migrator.runMigration("units", "INTEGER NOT NULL DEFAULT 1");
 
   db.run(`
     CREATE TABLE IF NOT EXISTS denials (
