@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { getClaims } from "~/lib/dashboard";
 
@@ -14,8 +14,15 @@ interface Claim {
   claim_code: string;
 }
 
-export const Route = createFileRoute("/dashboard/claims")({
+interface ClaimsSearch {
+  submitted?: string;
+}
+
+export const Route = createFileRoute("/dashboard/claims/")({
   component: ClaimsPage,
+  validateSearch: (search: Record<string, unknown>): ClaimsSearch => ({
+    submitted: typeof search.submitted === "string" ? search.submitted : undefined,
+  }),
 });
 
 const statusColors: Record<string, string> = {
@@ -35,6 +42,8 @@ const statusOptions = [
 
 function ClaimsPage() {
   const navigate = useNavigate();
+  const { submitted } = useSearch({ from: "/dashboard/claims" });
+  const [showSuccess, setShowSuccess] = useState(false);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -78,6 +87,14 @@ function ClaimsPage() {
     loadClaims();
   }, [statusFilter, page, navigate]);
 
+  useEffect(() => {
+    if (submitted === "true") {
+      setShowSuccess(true);
+      const timer = setTimeout(() => setShowSuccess(false), 6000);
+      return () => clearTimeout(timer);
+    }
+  }, [submitted]);
+
   const formatAmount = (amount: number) =>
     "$" + amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -91,14 +108,40 @@ function ClaimsPage() {
               Manage and track your submitted claims
             </p>
           </div>
-          <button className="inline-flex items-center gap-2 rounded-xl gradient-bg px-4 py-2.5 text-sm font-medium text-white hover:opacity-90 transition-opacity">
+          <button
+            onClick={() => navigate({ to: "/dashboard/claims/new" })}
+            className="inline-flex items-center gap-2 rounded-xl gradient-bg px-4 py-2.5 text-sm font-medium text-white hover:opacity-90 transition-opacity"
+          >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
             </svg>
-            Submit New Claim
+            New Claim
           </button>
         </div>
       </div>
+
+      {/* Success Banner */}
+      {showSuccess && (
+        <div className="mb-6 rounded-lg bg-green-50 border border-green-200 px-4 py-3 flex items-center gap-3">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-500 text-white">
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <div className="flex-1">
+            <p className="text-sm font-medium text-green-800">Claim submitted successfully!</p>
+            <p className="text-xs text-green-600">Your claim has been filed and is now being processed.</p>
+          </div>
+          <button
+            onClick={() => setShowSuccess(false)}
+            className="text-green-400 hover:text-green-600 transition-colors"
+          >
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      )}
 
       {/* Filters */}
       <div className="mb-6 flex flex-wrap items-center gap-4">
